@@ -1,0 +1,10 @@
+{
+  "name": "Patient Registration",
+  "short_name": "Registration",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "icons": []
+}

@@ -1,0 +1,29 @@
+{
+  "name": "keys-pdf-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tablet kiosk patient intake form that produces a completed PDF",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "check": "npm run check:pdf && npm run check:ui",
+    "check:pdf": "vite build --ssr scripts/pdfcheck.ts --outDir .pdfcheck --emptyOutDir --logLevel warn && node .pdfcheck/pdfcheck.js .pdfcheck/sample-intake.pdf",
+    "check:ui": "vite build --ssr scripts/uicheck.tsx --outDir .pdfcheck/ui --emptyOutDir --logLevel warn && node .pdfcheck/ui/uicheck.js"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "happy-dom": "^20.12.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.2.2"
+  }
+}

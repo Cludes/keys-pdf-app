@@ -1,0 +1,612 @@
+/* Kiosk stylesheet. Sized for a 10-11 inch tablet held in either orientation:
+   every tappable target is at least 56px, and body text is 17px. */
+
+:root {
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #d8dee6;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --accent: #0f766e;
+  --accent-dark: #115e56;
+  --accent-soft: #ecfdf8;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+}
+
+/* Layout ----------------------------------------------------------------- */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.screen.centred {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+  padding: 14px 24px 0;
+  padding-top: max(14px, env(safe-area-inset-top));
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding-bottom: 12px;
+}
+
+.topbar-title {
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.stepcount {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.progress {
+  height: 4px;
+  background: var(--line);
+}
+
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px;
+  scroll-padding-bottom: 120px;
+}
+
+.content > * {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.section-intro {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 14px 24px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+.actions .btn {
+  flex: 0 1 auto;
+  min-width: 150px;
+}
+
+/* Fields ----------------------------------------------------------------- */
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-bottom: 24px;
+}
+
+.field {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.field-half {
+  flex: 1 1 calc(50% - 10px);
+  min-width: 240px;
+}
+
+.field-third {
+  flex: 1 1 calc(33.333% - 14px);
+  min-width: 150px;
+}
+
+.field-label {
+  display: block;
+  font-weight: 600;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.req {
+  color: var(--danger);
+}
+
+.field-help {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.form-error {
+  background: var(--danger-soft);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  color: var(--danger);
+  font-weight: 600;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+}
+
+.input {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 16px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  outline: none;
+  appearance: none;
+}
+
+textarea.input {
+  min-height: 0;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+select.input {
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 22px) 25px, calc(100% - 16px) 25px;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 44px;
+}
+
+.input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+}
+
+.has-error .input {
+  border-color: var(--danger);
+}
+
+.other-input {
+  margin-top: 10px;
+}
+
+/* Choices ---------------------------------------------------------------- */
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.choice input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.choice.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.has-error .choice {
+  border-color: #fca5a5;
+}
+
+.consent {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  max-width: 220px;
+}
+
+.consent input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.consent.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Statements ------------------------------------------------------------- */
+
+.statement {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+
+.statement h3 {
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.statement p {
+  margin: 0;
+  font-size: 15px;
+  color: #334155;
+}
+
+/* Signature -------------------------------------------------------------- */
+
+.sigpad {
+  position: relative;
+}
+
+.sigpad-canvas {
+  display: block;
+  width: 100%;
+  height: 200px;
+  background: var(--surface);
+  border: 1.5px dashed var(--line);
+  border-radius: var(--radius);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.has-error .sigpad-canvas {
+  border-color: var(--danger);
+}
+
+.sigpad-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  color: #94a3b8;
+  font-size: 20px;
+  pointer-events: none;
+}
+
+.sigpad-clear {
+  margin-top: 8px;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+
+.btn {
+  font: inherit;
+  font-weight: 650;
+  border-radius: var(--radius);
+  border: 1.5px solid transparent;
+  padding: 14px 26px;
+  min-height: 56px;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.06s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+
+.btn-lg {
+  font-size: 18px;
+}
+
+.btn-xl {
+  font-size: 20px;
+  padding: 18px 40px;
+  min-height: 64px;
+  width: 100%;
+}
+
+/* Cards and full-screen states ------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 40px;
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+}
+
+.card h1 {
+  font-size: 32px;
+  margin-bottom: 12px;
+  letter-spacing: -0.02em;
+}
+
+.welcome .lead {
+  color: var(--muted);
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+.welcome .lead.small {
+  font-size: 16px;
+}
+
+.welcome .btn-xl {
+  margin-top: 12px;
+}
+
+.fineprint {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.tick {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 40px;
+  line-height: 76px;
+}
+
+.spinner {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 20px;
+  border: 4px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Review ----------------------------------------------------------------- */
+
+.review-intro {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+.review-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.review-section header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid var(--line);
+  background: #fafbfc;
+}
+
+.review-section h2 {
+  font-size: 18px;
+}
+
+.review-section dl {
+  margin: 0;
+  padding: 6px 20px 14px;
+}
+
+.review-row {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #eef1f5;
+  font-size: 15px;
+}
+
+.review-row:last-child {
+  border-bottom: none;
+}
+
+.review-row dt {
+  flex: 0 0 44%;
+  color: var(--muted);
+}
+
+.review-row dd {
+  flex: 1 1 auto;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.review-sig {
+  height: 60px;
+  max-width: 100%;
+}
+
+.muted {
+  color: #94a3b8;
+}
+
+/* Idle warning ----------------------------------------------------------- */
+
+.idle {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 20;
+}
+
+.idle .card h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.idle .lead {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+/* Narrow tablets held in portrait ---------------------------------------- */
+
+@media (max-width: 620px) {
+  .content,
+  .topbar,
+  .actions {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .topbar-title {
+    font-size: 21px;
+  }
+
+  .field-half,
+  .field-third {
+    flex-basis: 100%;
+  }
+
+  .choice {
+    flex: 1 1 100%;
+  }
+
+  .review-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .card {
+    padding: 28px 22px;
+  }
+}
