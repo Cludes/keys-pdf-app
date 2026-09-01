@@ -56,8 +56,8 @@ export const lifestyle: SectionDef = {
         'More than 5 hours',
       ],
     },
-    { id: 'heightCm', label: 'Height (cm)', type: 'number', inputMode: 'numeric', width: 'third' },
-    { id: 'weightKg', label: 'Weight (kg)', type: 'number', inputMode: 'decimal', width: 'third' },
+    { id: 'heightCm', label: 'Height (cm)', type: 'number', inputMode: 'numeric', width: 'quarter' },
+    { id: 'weightKg', label: 'Weight (kg)', type: 'number', inputMode: 'decimal', width: 'quarter' },
     {
       id: 'livingSituation',
       label: 'Who do you live with?',

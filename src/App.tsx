@@ -392,16 +392,18 @@ export default function App() {
                 </ul>
               </div>
             )}
-            <div className="grid">
-              {visibleFields(section, answers).map((f) => (
-                <Field
-                  key={f.id}
-                  field={f}
-                  answers={answers}
-                  error={errors[f.id]}
-                  onChange={setAnswer}
-                />
-              ))}
+            <div className="form-panel">
+              <div className="grid">
+                {visibleFields(section, answers).map((f) => (
+                  <Field
+                    key={f.id}
+                    field={f}
+                    answers={answers}
+                    error={errors[f.id]}
+                    onChange={setAnswer}
+                  />
+                ))}
+              </div>
             </div>
           </>
         )}

@@ -44,7 +44,7 @@ export const medicare: SectionDef = {
       pattern: IRN,
       required: true,
       showIf: yes('hasMedicare'),
-      width: 'third',
+      width: 'quarter',
     },
     {
       id: 'medicareExpiry',
@@ -52,7 +52,7 @@ export const medicare: SectionDef = {
       type: 'text',
       placeholder: 'MM/YYYY',
       showIf: yes('hasMedicare'),
-      width: 'third',
+      width: 'quarter',
     },
     {
       id: 'concessionCards',
@@ -83,7 +83,7 @@ export const medicare: SectionDef = {
       type: 'select',
       options: ['Gold', 'White', 'Orange'],
       showIf: chose('concessionCards', 'DVA card'),
-      width: 'third',
+      width: 'half',
     },
     {
       id: 'privateHealth',

@@ -14,7 +14,7 @@ export const contact: SectionDef = {
       type: 'select',
       options: STATES,
       required: true,
-      width: 'third',
+      width: 'quarter',
     },
     {
       id: 'addressPostcode',
@@ -24,7 +24,7 @@ export const contact: SectionDef = {
       inputMode: 'numeric',
       maxLength: 4,
       pattern: POSTCODE,
-      width: 'third',
+      width: 'quarter',
     },
     {
       id: 'postalDifferent',

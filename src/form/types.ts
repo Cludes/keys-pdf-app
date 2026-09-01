@@ -38,8 +38,11 @@ export interface FieldDef {
   rows?: number;
   maxLength?: number;
   inputMode?: 'text' | 'numeric' | 'tel' | 'email' | 'decimal';
-  /** Layout width on the tablet grid. Defaults to 'full'. */
-  width?: 'full' | 'half' | 'third';
+  /**
+   * Width on the 12 column grid: full (12), half (6), third (4), quarter (3).
+   * Widths in a row should add up to 12 so the row lines up.
+   */
+  width?: 'full' | 'half' | 'third' | 'quarter';
   /** Extra format check, run only when the field has a value. */
   pattern?: { re: RegExp; message: string };
   /** Body copy for `statement` fields (policy and consent wording). */

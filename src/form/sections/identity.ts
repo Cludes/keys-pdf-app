@@ -17,7 +17,6 @@ export const identity: SectionDef = {
       label: 'Date of birth',
       type: 'dateParts',
       required: true,
-      help: 'For example 04 09 1978.',
       width: 'half',
     },
     {
@@ -34,7 +33,7 @@ export const identity: SectionDef = {
       type: 'select',
       options: STATES,
       required: true,
-      width: 'third',
+      width: 'quarter',
     },
     {
       id: 'addressPostcode',
@@ -44,7 +43,7 @@ export const identity: SectionDef = {
       inputMode: 'numeric',
       maxLength: 4,
       pattern: POSTCODE,
-      width: 'third',
+      width: 'quarter',
     },
     {
       id: 'mobile',
@@ -59,7 +58,6 @@ export const identity: SectionDef = {
       label: 'Allergies or alerts',
       type: 'text',
       placeholder: 'Penicillin, latex, none known',
-      help: 'Anything staff should know before treating you.',
       width: 'half',
     },
   ],

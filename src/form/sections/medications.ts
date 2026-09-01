@@ -55,7 +55,7 @@ export const medications: SectionDef = {
       inputMode: 'numeric',
       maxLength: 4,
       pattern: YEAR,
-      width: 'third',
+      width: 'quarter',
     },
     {
       id: 'lastFluVaccine',
@@ -64,7 +64,7 @@ export const medications: SectionDef = {
       inputMode: 'numeric',
       maxLength: 4,
       pattern: YEAR,
-      width: 'third',
+      width: 'quarter',
     },
   ],
 };

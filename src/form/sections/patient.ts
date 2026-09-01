@@ -34,7 +34,7 @@ export const patient: SectionDef = {
       label: 'Date of birth',
       type: 'dateParts',
       required: true,
-      help: 'For example 04 09 1978.',
+      width: 'half',
     },
     {
       id: 'sexAtBirth',

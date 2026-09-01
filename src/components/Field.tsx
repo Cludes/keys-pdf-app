@@ -47,14 +47,11 @@ export function Field({ field: f, answers, error, onChange }: Props) {
     </>
   );
 
+  /* The control sits in its own block pushed to the bottom of the grid row,
+     so that a question carrying help text does not knock its neighbour's
+     input out of line. */
   const body = (
-    <>
-      {f.help && (
-        <p className="field-help" id={helpId}>
-          {f.help}
-        </p>
-      )}
-
+    <div className="field-control">
       {renderControl()}
 
       {showOther && (
@@ -73,15 +70,52 @@ export function Field({ field: f, answers, error, onChange }: Props) {
           {error}
         </p>
       )}
-    </>
+    </div>
   );
 
-  const className = 'field field-' + (f.width ?? 'full') + (error ? ' has-error' : '');
+  const head = f.help ? (
+    <p className="field-help" id={helpId}>
+      {f.help}
+    </p>
+  ) : null;
+
+  const className =
+    'field field-' +
+    (f.width ?? 'full') +
+    (grouped && f.type !== 'dateParts' ? ' field-grouped' : '') +
+    (error ? ' has-error' : '');
+
+  /* A consent tick reads better as one wide row - box then wording - than as a
+     long label with a stranded "I agree" chip under it. */
+  if (f.type === 'checkbox') {
+    return (
+      <div className={className + ' field-consent'} data-field={f.id}>
+        <label className={'consent' + (value === true ? ' selected' : '')}>
+          <input
+            id={f.id}
+            type="checkbox"
+            checked={value === true}
+            aria-describedby={describedBy}
+            aria-invalid={Boolean(error)}
+            onChange={(e) => onChange(f.id, e.target.checked)}
+          />
+          <span className="consent-text">{labelBlock}</span>
+        </label>
+        {head}
+        {error && (
+          <p className="field-error" id={errorId}>
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
 
   if (grouped) {
     return (
       <fieldset className={className} data-field={f.id}>
         <legend className="field-label">{labelBlock}</legend>
+        {head}
         {body}
       </fieldset>
     );
@@ -92,6 +126,7 @@ export function Field({ field: f, answers, error, onChange }: Props) {
       <label className="field-label" htmlFor={f.id}>
         {labelBlock}
       </label>
+      {head}
       {body}
     </div>
   );
@@ -195,21 +230,6 @@ export function Field({ field: f, answers, error, onChange }: Props) {
               );
             })}
           </div>
-        );
-
-      case 'checkbox':
-        return (
-          <label className={'consent' + (value === true ? ' selected' : '')}>
-            <input
-              id={f.id}
-              type="checkbox"
-              checked={value === true}
-              aria-describedby={describedBy}
-              aria-invalid={Boolean(error)}
-              onChange={(e) => onChange(f.id, e.target.checked)}
-            />
-            <span>I agree</span>
-          </label>
         );
 
       case 'dateParts':

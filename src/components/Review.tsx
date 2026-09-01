@@ -17,7 +17,7 @@ function display(answers: Answers, id: string, type: string, otherOption?: strin
     const other = str(answers, otherId(id));
     return chosen.join(', ') + (other ? ' (' + other + ')' : '');
   }
-  if (type === 'date') {
+  if (type === 'date' || type === 'dateParts') {
     const raw = str(answers, id);
     if (!raw) return '';
     const d = new Date(raw);

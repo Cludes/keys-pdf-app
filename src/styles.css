@@ -157,7 +157,7 @@ h3 {
 }
 
 .section-intro {
-  margin: 0 0 22px;
+  margin-bottom: 22px;
   color: var(--ink-soft);
   font-size: 16px;
   border-left: 3px solid var(--line);
@@ -190,29 +190,55 @@ h3 {
 
 /* Fields ----------------------------------------------------------------- */
 
+/* The questions sit on a white panel, so the form reads as a document rather
+   than as controls floating on the page background. */
+.form-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  padding: 26px 28px 28px;
+}
+
+/* Twelve columns. A field spans 12, 6, 4 or 3 of them, so every row lines up
+   on the same gutters instead of each row inventing its own. */
 .grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
   gap: 22px 18px;
+  align-items: stretch;
 }
 
 .field {
-  flex: 1 1 100%;
   min-width: 0;
+  grid-column: span 12;
+  display: flex;
+  flex-direction: column;
   /* fieldset needs these zeroed, or grouped questions inherit browser chrome */
   border: 0;
   margin: 0;
   padding: 0;
 }
 
+/* Controls sit directly under their own label rather than being stretched to
+   the bottom of the grid row. Bottom-aligning lines up inputs perfectly when a
+   row holds only inputs, but a row that pairs an input with a taller control -
+   a wrapping set of choices, a signature pad - then strands the input a long
+   way below its label, which reads far worse than a small step between two
+   rows of labels. */
+.field-control {
+  margin-top: 0;
+}
+
 .field-half {
-  flex: 1 1 calc(50% - 9px);
-  min-width: 250px;
+  grid-column: span 6;
 }
 
 .field-third {
-  flex: 1 1 calc(33.333% - 12px);
-  min-width: 160px;
+  grid-column: span 4;
+}
+
+.field-quarter {
+  grid-column: span 3;
 }
 
 .field-label {
@@ -331,6 +357,7 @@ select.input {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 148px;
   min-height: var(--field-h);
   padding: 12px 16px;
   background: var(--surface);
@@ -361,16 +388,23 @@ select.input {
 
 .consent {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 14px;
   min-height: var(--field-h);
-  padding: 12px 18px;
+  padding: 15px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
-  font-weight: 600;
-  max-width: 200px;
+}
+
+.consent-text {
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.field-consent .field-error {
+  margin-left: 18px;
 }
 
 .consent input {
@@ -378,6 +412,7 @@ select.input {
   height: 23px;
   accent-color: var(--accent);
   margin: 0;
+  flex: 0 0 auto;
 }
 
 .consent.selected {
@@ -389,11 +424,11 @@ select.input {
 /* Statements ------------------------------------------------------------- */
 
 .statement {
-  background: var(--surface);
+  background: var(--accent-soft);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
+  border-left: 3px solid var(--accent);
   border-radius: 0;
-  padding: 18px 20px;
+  padding: 16px 20px;
 }
 
 .statement h3 {
@@ -419,7 +454,7 @@ select.input {
   border: 1px solid var(--danger-line);
   border-left: 3px solid var(--danger);
   border-radius: 0;
-  margin: 0 0 22px;
+  margin-bottom: 22px;
   padding: 14px 18px;
 }
 
@@ -652,7 +687,7 @@ a.btn {
 
 .review-intro {
   color: var(--ink-soft);
-  margin: 0 0 20px;
+  margin-bottom: 20px;
   border-left: 3px solid var(--line);
   padding-left: 14px;
 }
@@ -764,8 +799,20 @@ a.btn {
   }
 
   .field-half,
-  .field-third {
-    flex-basis: 100%;
+  .field-third,
+  .field-quarter {
+    grid-column: span 12;
+  }
+
+  .form-panel {
+    padding: 18px 16px 20px;
+  }
+
+  .datepart-day,
+  .datepart-month,
+  .datepart-year {
+    width: auto;
+    flex: 1 1 0;
   }
 
   .choice {
@@ -799,6 +846,7 @@ a.btn {
 }
 
 .hero {
+  width: 100%;
   max-width: 940px;
   margin: 0 auto;
   padding: 44px 24px 40px;
