@@ -65,8 +65,8 @@ async function fillScreen(page) {
       const id = await wrapper.getAttribute('data-field');
       const specific = {
         addressPostcode: '3754',
-        addressSuburb: 'Mernda',
-        addressStreet: '14 Plenty Road',
+        addressSuburb: 'Example Suburb',
+        addressStreet: '14 Example Street',
         patientName: 'Amelia Rose Nguyen',
         mobile: '0412 345 678',
         allergies: 'Penicillin - rash',

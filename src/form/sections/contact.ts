@@ -40,6 +40,7 @@ export const contact: SectionDef = {
       rows: 2,
       showIf: yes('postalDifferent'),
       required: true,
+      width: 'half',
     },
     {
       id: 'mobile',

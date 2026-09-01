@@ -6,7 +6,7 @@ export const practice = {
   name: 'Your Medical Practice',
   tagline: 'New Patient Registration',
   abn: '00 000 000 000',
-  addressLine: '123 Example Street, Mernda VIC 3754',
+  addressLine: '123 Example Street, Suburb VIC 3000',
   phone: '(03) 0000 0000',
   email: 'reception@example.com.au',
   /** Printed at the foot of every PDF page. */

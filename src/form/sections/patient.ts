@@ -100,7 +100,6 @@ export const patient: SectionDef = {
       label: 'Main language spoken at home',
       type: 'text',
       placeholder: 'English',
-      width: 'half',
     },
     {
       id: 'interpreter',

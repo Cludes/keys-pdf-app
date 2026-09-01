@@ -24,7 +24,7 @@ export const identity: SectionDef = {
       label: 'Street address',
       type: 'text',
       required: true,
-      placeholder: '14 Plenty Road',
+      placeholder: '14 Example Street',
     },
     { id: 'addressSuburb', label: 'Suburb', type: 'text', required: true, width: 'half' },
     {

@@ -70,7 +70,7 @@ export const lifestyle: SectionDef = {
         'Residential care',
         'Prefer not to say',
       ],
-      width: 'third',
+      width: 'half',
     },
     {
       id: 'feelingSafe',
