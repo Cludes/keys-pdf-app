@@ -1,0 +1,11 @@
+# Cloudflare Pages, direct upload.
+#
+# Deploy with `npm run deploy`, which passes --branch=master explicitly.
+# That matters: wrangler takes the branch from git, and if it does not match
+# the project's production_branch it publishes a PREVIEW while still printing
+# "Deployment complete" and a working URL. The live domain would never change.
+#
+# Needs CLOUDFLARE_API_TOKEN in the environment.
+name = "practice-forms"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-09-01"

@@ -22,6 +22,31 @@ npm run check      # headless checks, no browser needed
 tablet's own storage. On the tablet, open the URL and use **Add to home
 screen** so it launches fullscreen without browser chrome.
 
+## Deploying
+
+Live at **https://practice-forms-1sk.pages.dev** (Cloudflare Pages, direct
+upload).
+
+```
+npm run deploy     # builds, then publishes to production
+```
+
+Needs `CLOUDFLARE_API_TOKEN` in the environment. The project's
+`production_branch` is `master` and the deploy script passes
+`--branch=master` explicitly.
+
+That flag matters. `wrangler pages deploy` takes the branch from git, and if it
+does not match the project's production branch it publishes a **preview** while
+still printing "Deployment complete" and a working URL - so the live domain
+silently never changes. After deploying, check the production domain rather
+than the URL wrangler prints:
+
+```
+curl -s https://practice-forms-1sk.pages.dev/ | grep -o 'assets/index-[^"]*'
+```
+
+and confirm the hashes match `dist/assets/`.
+
 ## How the forms are put together
 
 Three layers, each editable on its own.
