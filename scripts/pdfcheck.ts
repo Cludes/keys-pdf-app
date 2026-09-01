@@ -193,6 +193,20 @@ for (const form of forms) {
   if (offPage > 0) fail(offPage + ' text runs fall outside the printable area');
   if (inFooter > 0) fail(inFooter + ' text runs collide with the footer');
 
+  // The identifiers a clinician looks for first belong in the band at the top.
+  for (const label of ['PATIENT', 'DATE OF BIRTH', 'COMPLETED']) {
+    if (!runs.some((r) => r.includes(label))) fail('the identity band is missing ' + label);
+  }
+
+  // A page that comes loose from a file must still say what it is and whose.
+  if (pages > 1 && !runs.some((r) => r.includes('(DOB '))) {
+    fail('continuation pages carry no running header');
+  }
+
+  // Dates must be printed, not dumped as stored.
+  const rawIso = runs.filter((r) => /\d{4}-\d{2}-\d{2}/.test(r));
+  if (rawIso.length > 0) fail('a raw ISO date reached the page: ' + rawIso[0]);
+
   // The form's own name and the confidentiality footer belong on every PDF.
   if (!runs.some((r) => r.includes(form.name))) fail('the form name is not on the PDF');
   if (!runs.some((r) => r.includes('Confidential health information'))) {

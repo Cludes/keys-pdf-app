@@ -11,7 +11,9 @@
     "check": "npm run check:pdf && npm run check:ui",
     "check:pdf": "vite build --ssr scripts/pdfcheck.ts --outDir .pdfcheck --emptyOutDir --logLevel warn && node .pdfcheck/pdfcheck.js .pdfcheck",
     "check:ui": "vite build --ssr scripts/uicheck.tsx --outDir .pdfcheck/ui --emptyOutDir --logLevel warn && node .pdfcheck/ui/uicheck.js",
-    "deploy": "npm run build && wrangler pages deploy --branch=master --commit-dirty=true"
+    "deploy": "npm run build && wrangler pages deploy --branch=master --commit-dirty=true",
+    "shots": "node scripts/shots.mjs",
+    "shots:pdf": "npm run check:pdf && node scripts/pdfshots.mjs"
   },
   "dependencies": {
     "pdf-lib": "^1.17.1",
@@ -24,6 +26,7 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.1.1",
     "happy-dom": "^20.12.0",
+    "pdfjs-dist": "^6.3.289",
     "playwright": "^1.62.1",
     "typescript": "^5.9.0",
     "vite": "^8.2.2",

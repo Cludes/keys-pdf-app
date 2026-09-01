@@ -143,8 +143,20 @@ practice gets the file and the patient keeps a copy.
 
 ## The PDF
 
-A4, one section per heading, with the practice details and form name in the
-header and a page count and confidentiality line in the footer.
+A4, laid out as a clinical document rather than a dump of answers:
+
+- **Identity band** under the header carrying patient, date of birth and the
+  date completed, so the identifiers are not buried among the answers.
+- **Running header** on every continuation page repeating the form and the
+  patient, so a page that comes loose from a file still identifies itself.
+- **Signature block** with the printed name and date beneath the mark.
+- Section headings carry an accent edge; the practice details and form name
+  sit in the header, with a page count and confidentiality line in the footer.
+
+To see it, `npm run shots:pdf` renders every sample PDF to `.pdfshots/`.
+`npm run shots` does the same for the on-screen pages, into `.shots/`. Both
+drive real rendering engines, so they show what a patient and the practice
+actually get rather than what the CSS or the drawing code implies.
 
 **Clinical alerts.** Anything a clinician should not have to hunt for is
 repeated in a box at the top of page 1: allergies, adverse reactions, pregnancy,

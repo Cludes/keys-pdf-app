@@ -14,6 +14,10 @@ const LABEL_W = 190;
 const VALUE_X = MARGIN + LABEL_W + 10;
 const VALUE_W = CONTENT_W - LABEL_W - 10;
 const FOOTER_H = 40;
+/* Height to keep free for a signature block: the box, the printed name and
+   date under it, and the label above. Used to stop a closing section being
+   split with the signature stranded overleaf. */
+const SIGNATURE_BLOCK_H = 150;
 
 const INK = rgb(0.09, 0.11, 0.13);
 const MUTED = rgb(0.42, 0.45, 0.5);
@@ -29,6 +33,8 @@ interface Ctx {
   regular: PDFFont;
   bold: PDFFont;
   pages: PDFPage[];
+  /** Printed across the top of every page after the first. */
+  running: string;
 }
 
 /** Split text into lines that fit `width` at `size`. Honours existing newlines. */
@@ -136,6 +142,26 @@ function newPage(ctx: Ctx): void {
   ctx.page = ctx.doc.addPage([PAGE.w, PAGE.h]);
   ctx.pages.push(ctx.page);
   ctx.y = PAGE.h - MARGIN;
+
+  /* A page that comes loose from a file has to say what it is and whose it
+     is, so every continuation page carries the form and the patient. */
+  if (ctx.pages.length > 1 && ctx.running) {
+    ctx.page.drawText(safe(ctx.running), {
+      x: MARGIN,
+      y: ctx.y - 9,
+      size: 8.5,
+      font: ctx.bold,
+      color: MUTED,
+    });
+    ctx.y -= 16;
+    ctx.page.drawLine({
+      start: { x: MARGIN, y: ctx.y },
+      end: { x: PAGE.w - MARGIN, y: ctx.y },
+      thickness: 0.5,
+      color: RULE,
+    });
+    ctx.y -= 20;
+  }
 }
 
 /** Reserve `needed` points of vertical space, starting a page if it will not fit. */
@@ -173,14 +199,14 @@ function drawHeader(ctx: Ctx, formName: string): void {
     });
   });
 
-  ctx.y -= 48;
+  ctx.y -= 44;
   page.drawLine({
     start: { x: MARGIN, y: ctx.y },
     end: { x: PAGE.w - MARGIN, y: ctx.y },
     thickness: 1.2,
     color: ACCENT,
   });
-  ctx.y -= 22;
+  ctx.y -= 18;
 }
 
 /**
@@ -258,31 +284,37 @@ function drawAlerts(ctx: Ctx, a: Answers): void {
 
 function drawSectionTitle(ctx: Ctx, title: string, alsoReserve = 0): void {
   reserve(ctx, 46 + alsoReserve);
+  const barH = 22;
+  const barY = ctx.y - barH + 5;
+
   ctx.page.drawRectangle({
     x: MARGIN,
-    y: ctx.y - 15,
+    y: barY,
     width: CONTENT_W,
-    height: 20,
+    height: barH,
     color: rgb(0.92, 0.945, 0.965),
   });
+  // A solid accent edge, so a section start is obvious when skimming.
+  ctx.page.drawRectangle({ x: MARGIN, y: barY, width: 3, height: barH, color: ACCENT });
+
   ctx.page.drawText(safe(title.toUpperCase()), {
-    x: MARGIN + 7,
-    y: ctx.y - 10,
-    size: 9.5,
+    x: MARGIN + 12,
+    y: ctx.y - 9,
+    size: 9,
     font: ctx.bold,
     color: ACCENT,
   });
-  ctx.y -= 27;
+  ctx.y -= 29;
 }
 
 /** One label/value row, wrapping the value and paginating if needed. */
 function drawRow(ctx: Ctx, label: string, value: string): void {
   const size = 9.5;
-  const lineH = 12.5;
+  const lineH = 12;
   const labelLines = wrap(safe(label), ctx.bold, size, LABEL_W);
   const valueLines = wrap(safe(value) || '-', ctx.regular, size, VALUE_W);
   const rows = Math.max(labelLines.length, valueLines.length);
-  const height = rows * lineH + 7;
+  const height = rows * lineH + 5;
 
   reserve(ctx, height);
 
@@ -372,8 +404,85 @@ function drawField(ctx: Ctx, f: FieldDef, a: Answers): void {
   let value = str(a, f.id);
   const other = str(a, otherId(f.id));
   if (other && value === f.otherOption) value = f.otherOption + ': ' + other;
-  if (f.type === 'date' && value) value = formatDate(value);
+  if ((f.type === 'date' || f.type === 'dateParts') && value) value = formatDate(value);
   drawRow(ctx, label, value);
+}
+
+/** The patient's name, whichever form asked for it. */
+function patientName(a: Answers): string {
+  const parts = [str(a, 'givenNames'), str(a, 'familyName')].filter(Boolean).join(' ');
+  return parts || str(a, 'patientName') || str(a, 'signedName') || 'Not given';
+}
+
+function patientDob(a: Answers): string {
+  const dob = str(a, 'dob');
+  return dob ? formatDate(dob) : 'Not given';
+}
+
+/**
+ * A labelled strip of the identifiers a filing clerk or clinician looks for
+ * first, so they are not buried among the answers.
+ */
+function drawIdentity(ctx: Ctx, a: Answers, completedAt: Date): void {
+  const cells = [
+    { label: 'PATIENT', value: patientName(a) },
+    { label: 'DATE OF BIRTH', value: patientDob(a) },
+    {
+      label: 'COMPLETED',
+      value: completedAt.toLocaleDateString('en-AU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }),
+    },
+  ];
+
+  const boxH = 36;
+  reserve(ctx, boxH + 12);
+  const top = ctx.y;
+  const boxY = top - boxH;
+
+  ctx.page.drawRectangle({
+    x: MARGIN,
+    y: boxY,
+    width: CONTENT_W,
+    height: boxH,
+    color: rgb(0.965, 0.975, 0.985),
+    borderColor: RULE,
+    borderWidth: 0.8,
+  });
+
+  // Weight the name column: names are long, dates are not.
+  const widths = [CONTENT_W * 0.5, CONTENT_W * 0.25, CONTENT_W * 0.25];
+  let x = MARGIN;
+  cells.forEach((cell, i) => {
+    if (i > 0) {
+      ctx.page.drawLine({
+        start: { x, y: boxY + 6 },
+        end: { x, y: boxY + boxH - 6 },
+        thickness: 0.5,
+        color: RULE,
+      });
+    }
+    ctx.page.drawText(safe(cell.label), {
+      x: x + 12,
+      y: top - 14,
+      size: 7,
+      font: ctx.bold,
+      color: MUTED,
+    });
+    const [line] = wrap(safe(cell.value), ctx.bold, 11, widths[i] - 24);
+    ctx.page.drawText(line ?? '', {
+      x: x + 12,
+      y: top - 28,
+      size: 11,
+      font: ctx.bold,
+      color: INK,
+    });
+    x += widths[i];
+  });
+
+  ctx.y = boxY - 14;
 }
 
 function formatDate(iso: string): string {
@@ -386,14 +495,20 @@ function formatDate(iso: string): string {
   ].join('/');
 }
 
-async function drawSignature(ctx: Ctx, dataUrl: string): Promise<void> {
-  const boxH = 78;
-  reserve(ctx, boxH + 26);
+async function drawSignature(
+  ctx: Ctx,
+  dataUrl: string,
+  a: Answers,
+  completedAt: Date,
+): Promise<void> {
+  const boxH = 74;
+  const footH = 26;
+  reserve(ctx, boxH + footH + 22);
 
   ctx.page.drawText('SIGNATURE', {
     x: MARGIN,
     y: ctx.y - 9,
-    size: 8,
+    size: 7.5,
     font: ctx.bold,
     color: MUTED,
   });
@@ -411,16 +526,16 @@ async function drawSignature(ctx: Ctx, dataUrl: string): Promise<void> {
 
   try {
     const png = await ctx.doc.embedPng(dataUrl);
-    const scale = Math.min((CONTENT_W - 20) / png.width, (boxH - 14) / png.height, 1);
+    const scale = Math.min((CONTENT_W - 24) / png.width, (boxH - 16) / png.height, 1);
     ctx.page.drawImage(png, {
-      x: MARGIN + 10,
+      x: MARGIN + 12,
       y: boxY + (boxH - png.height * scale) / 2,
       width: png.width * scale,
       height: png.height * scale,
     });
   } catch {
     ctx.page.drawText('(signature could not be rendered)', {
-      x: MARGIN + 10,
+      x: MARGIN + 12,
       y: boxY + boxH / 2,
       size: 9,
       font: ctx.regular,
@@ -428,7 +543,41 @@ async function drawSignature(ctx: Ctx, dataUrl: string): Promise<void> {
     });
   }
 
-  ctx.y = boxY - 10;
+  /* The printed name and date under the signature, the way a paper form
+     carries them, so the mark is attributable without reading it. */
+  const halfW = CONTENT_W / 2;
+  const rowY = boxY - 4;
+  const entries = [
+    { label: 'Signed by', value: str(a, 'signedName') || patientName(a) },
+    {
+      label: 'Date',
+      value: completedAt.toLocaleDateString('en-AU', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }),
+    },
+  ];
+  entries.forEach((entry, i) => {
+    const x = MARGIN + i * halfW;
+    ctx.page.drawText(safe(entry.label), {
+      x,
+      y: rowY - 11,
+      size: 7.5,
+      font: ctx.bold,
+      color: MUTED,
+    });
+    const [line] = wrap(safe(entry.value), ctx.regular, 10, halfW - 20);
+    ctx.page.drawText(line ?? '', {
+      x,
+      y: rowY - 24,
+      size: 10,
+      font: ctx.regular,
+      color: INK,
+    });
+  });
+
+  ctx.y = rowY - footH - 8;
 }
 
 function drawFooters(ctx: Ctx, completedAt: Date): void {
@@ -482,6 +631,8 @@ export async function generatePdf(form: FormDef, answers: Answers): Promise<Uint
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
 
+  const completedAt = new Date();
+
   const ctx: Ctx = {
     doc,
     page: doc.addPage([PAGE.w, PAGE.h]),
@@ -489,11 +640,12 @@ export async function generatePdf(form: FormDef, answers: Answers): Promise<Uint
     regular,
     bold,
     pages: [],
+    running: form.name + '  -  ' + patientName(answers) + '  (DOB ' + patientDob(answers) + ')',
   };
   ctx.pages.push(ctx.page);
 
   drawHeader(ctx, form.name);
-
+  drawIdentity(ctx, answers, completedAt);
   drawAlerts(ctx, answers);
 
   for (const section of visibleSections(form, answers)) {
@@ -501,18 +653,17 @@ export async function generatePdf(form: FormDef, answers: Answers): Promise<Uint
     const signatureField = fields.find((f) => f.type === 'signature');
     // Ask for the signature's space up front, so a short closing section is
     // not split across a page break with the signature alone overleaf.
-    drawSectionTitle(ctx, section.title, signatureField ? 190 : 0);
+    drawSectionTitle(ctx, section.title, signatureField ? SIGNATURE_BLOCK_H : 0);
     for (const field of fields) {
       drawField(ctx, field, answers);
     }
     if (signatureField) {
       const dataUrl = str(answers, signatureField.id);
-      if (dataUrl) await drawSignature(ctx, dataUrl);
+      if (dataUrl) await drawSignature(ctx, dataUrl, answers, completedAt);
     }
     ctx.y -= 10;
   }
 
-  const completedAt = new Date();
   drawFooters(ctx, completedAt);
 
   doc.setTitle(form.name + ' - ' + patientLabel(answers));
