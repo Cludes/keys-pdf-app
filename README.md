@@ -24,7 +24,7 @@ screen** so it launches fullscreen without browser chrome.
 
 ## Deploying
 
-Live at **https://practice-forms-1sk.pages.dev** (Cloudflare Pages, direct
+Live at **https://key-app.pages.dev** (Cloudflare Pages, direct
 upload).
 
 ```
@@ -42,7 +42,7 @@ silently never changes. After deploying, check the production domain rather
 than the URL wrangler prints:
 
 ```
-curl -s https://practice-forms-1sk.pages.dev/ | grep -o 'assets/index-[^"]*'
+curl -s https://key-app.pages.dev/ | grep -o 'assets/index-[^"]*'
 ```
 
 and confirm the hashes match `dist/assets/`.
@@ -117,8 +117,16 @@ module can be written by copying an existing one.
 
 ## What happens on submit
 
-By default the PDF downloads to the tablet. That is fine for testing but not
-much use on a kiosk, so set a destination:
+The PDF is generated in the browser, then:
+
+1. **Downloaded to the device.** `kiosk.downloadCopy` in `src/config.ts` is on
+   by default. The confirmation screen also shows a **Download the PDF** button,
+   because a browser can silently refuse a download it did not treat as
+   user-initiated - so there is always a way to get the file. The file stays
+   available until the patient taps Finish or the screen times out.
+2. **POSTed to the practice**, if you configure somewhere to send it.
+
+To have it delivered as well as downloaded, set a destination:
 
 ```
 # .env
@@ -129,6 +137,9 @@ The app then POSTs `multipart/form-data` with the PDF under `file`, the
 patient's name under `patient`, and the form id under `form`. Anything that
 accepts a file upload works: a script on the practice server, a scanning inbox,
 or the document-upload endpoint of your clinical software.
+
+Both can run at once: with a submit URL set and `downloadCopy` left on, the
+practice gets the file and the patient keeps a copy.
 
 ## The PDF
 

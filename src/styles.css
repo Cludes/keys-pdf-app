@@ -496,6 +496,16 @@ select.input {
 
 /* Buttons ---------------------------------------------------------------- */
 
+/* The download control on the confirmation screen is an anchor, so it can
+   carry the `download` attribute, but it must look like the buttons. */
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
 .btn {
   font: inherit;
   font-weight: 600;

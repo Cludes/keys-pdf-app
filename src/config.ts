@@ -26,8 +26,15 @@ export const kiosk = {
   keepDraft: true,
   /**
    * Optional endpoint the finished PDF is POSTed to (multipart/form-data,
-   * field name "file"). Leave blank to download the PDF to the tablet instead.
-   * Set at build time with VITE_SUBMIT_URL.
+   * field name "file"). Set at build time with VITE_SUBMIT_URL.
    */
   submitUrl: import.meta.env.VITE_SUBMIT_URL ?? '',
+  /**
+   * Download a copy of the PDF to the device on submit. On by default: with no
+   * submit endpoint configured this is the only way the form gets anywhere, and
+   * even with one it gives the patient their own copy. The confirmation screen
+   * also offers a download button, because a browser can silently refuse a
+   * download it did not consider user-initiated.
+   */
+  downloadCopy: true,
 };

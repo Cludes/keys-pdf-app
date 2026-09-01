@@ -21,6 +21,9 @@ export default function App() {
   // Set when the patient jumped here from the review screen, so Next takes
   // them straight back rather than through every remaining screen again.
   const [returnToReview, setReturnToReview] = useState(false);
+  // The finished PDF, kept so the confirmation screen can re-offer it. Revoked
+  // on reset, so it does not outlive the patient's session on a shared tablet.
+  const [completed, setCompleted] = useState<{ url: string; filename: string } | null>(null);
   const mainRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -66,6 +69,10 @@ export default function App() {
   /* Reset ---------------------------------------------------------------- */
 
   const reset = useCallback(() => {
+    setCompleted((prev) => {
+      if (prev) URL.revokeObjectURL(prev.url);
+      return null;
+    });
     setForm(null);
     setAnswers({});
     setErrors({});
@@ -93,7 +100,9 @@ export default function App() {
   // so the confirmation (and the patient's name) is not left on display.
   useEffect(() => {
     if (stage !== 'done') return;
-    const t = window.setTimeout(reset, 25000);
+    // Longer than the other screens: the patient may still be saving the PDF,
+    // and resetting revokes the file behind the download button.
+    const t = window.setTimeout(reset, 90000);
     return () => window.clearTimeout(t);
   }, [stage, reset]);
 
@@ -183,6 +192,7 @@ export default function App() {
       const filename =
         form.id + '-' + patientLabel(answers) + '-' + new Date().toISOString().slice(0, 10) + '.pdf';
 
+      // Send it to the practice, when there is somewhere to send it.
       if (kiosk.submitUrl) {
         const body = new FormData();
         body.append('file', blob, filename);
@@ -190,14 +200,24 @@ export default function App() {
         body.append('form', form.id);
         const res = await fetch(kiosk.submitUrl, { method: 'POST', body });
         if (!res.ok) throw new Error('The practice system returned ' + res.status);
-      } else {
-        const url = URL.createObjectURL(blob);
+      }
+
+      // Keep the file around so the confirmation screen can offer it, and save
+      // a copy straight away when that is switched on.
+      const url = URL.createObjectURL(blob);
+      setCompleted((prev) => {
+        if (prev) URL.revokeObjectURL(prev.url);
+        return { url, filename };
+      });
+
+      if (kiosk.downloadCopy) {
         const a = document.createElement('a');
         a.href = url;
         a.download = filename;
+        a.rel = 'noopener';
+        document.body.appendChild(a);
         a.click();
-        // Give the browser a moment to start the download before revoking.
-        window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+        a.remove();
       }
 
       clearDraft();
@@ -257,10 +277,22 @@ export default function App() {
           </div>
           <h1>Thank you</h1>
           <p className="lead">
-            Your registration has been submitted. Please hand the tablet back to reception.
+            {kiosk.submitUrl
+              ? 'Your form has been sent to the practice.'
+              : 'Your form is complete.'}
+            {kiosk.downloadCopy && ' A PDF copy has been saved to this device.'}
           </p>
-          <button className="btn btn-primary btn-xl" onClick={reset}>
-            Done
+          {completed && (
+            <a className="btn btn-primary btn-xl" href={completed.url} download={completed.filename}>
+              Download the PDF
+            </a>
+          )}
+          <p className="fineprint">
+            If nothing downloaded, tap the button above. Please hand the tablet back to reception
+            when you are finished.
+          </p>
+          <button className="btn btn-quiet" onClick={reset}>
+            Finish
           </button>
         </div>
       </div>
