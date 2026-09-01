@@ -1,6 +1,7 @@
 import type { AnswerValue, Answers, FieldDef } from '../form/types';
 import { list, otherId, str } from '../form/types';
 import { SignaturePad } from './SignaturePad';
+import { DateParts } from './DateParts';
 
 interface Props {
   field: FieldDef;
@@ -9,11 +10,15 @@ interface Props {
   onChange: (id: string, value: AnswerValue) => void;
 }
 
+/** Choices that cancel every other choice in the same group. */
+const isExclusive = (option: string) => option.startsWith('None') || option === 'Not known';
+
 export function Field({ field: f, answers, error, onChange }: Props) {
   const value = answers[f.id];
-  const describedBy = [f.help ? f.id + '-help' : null, error ? f.id + '-error' : null]
-    .filter(Boolean)
-    .join(' ');
+  const helpId = f.id + '-help';
+  const errorId = f.id + '-error';
+  const describedBy =
+    [f.help ? helpId : null, error ? errorId : null].filter(Boolean).join(' ') || undefined;
 
   if (f.type === 'statement') {
     return (
@@ -30,22 +35,22 @@ export function Field({ field: f, answers, error, onChange }: Props) {
       : value === f.otherOption
     : false;
 
-  return (
-    <div
-      className={'field field-' + (f.width ?? 'full') + (error ? ' has-error' : '')}
-      data-field={f.id}
-    >
-      <label className="field-label" htmlFor={f.id}>
-        {f.label}
-        {f.required && (
-          <span className="req" aria-hidden="true">
-            {' '}
-            *
-          </span>
-        )}
-      </label>
+  /* Radio and checkbox groups are a set of controls answering one question, so
+     they need a fieldset and legend rather than a label pointing at a single
+     input. Everything else keeps a plain label. */
+  const grouped = f.type === 'radio' || f.type === 'checkboxGroup' || f.type === 'dateParts';
+
+  const labelBlock = (
+    <>
+      {f.label}
+      {f.required && <span className="req"> *</span>}
+    </>
+  );
+
+  const body = (
+    <>
       {f.help && (
-        <p className="field-help" id={f.id + '-help'}>
+        <p className="field-help" id={helpId}>
           {f.help}
         </p>
       )}
@@ -56,6 +61,7 @@ export function Field({ field: f, answers, error, onChange }: Props) {
         <input
           className="input other-input"
           type="text"
+          aria-label={'Please tell us more about: ' + f.label}
           placeholder="Please tell us more"
           value={str(answers, otherId(f.id))}
           onChange={(e) => onChange(otherId(f.id), e.target.value)}
@@ -63,12 +69,39 @@ export function Field({ field: f, answers, error, onChange }: Props) {
       )}
 
       {error && (
-        <p className="field-error" id={f.id + '-error'} role="alert">
+        <p className="field-error" id={errorId}>
           {error}
         </p>
       )}
+    </>
+  );
+
+  const className = 'field field-' + (f.width ?? 'full') + (error ? ' has-error' : '');
+
+  if (grouped) {
+    return (
+      <fieldset className={className} data-field={f.id}>
+        <legend className="field-label">{labelBlock}</legend>
+        {body}
+      </fieldset>
+    );
+  }
+
+  return (
+    <div className={className} data-field={f.id}>
+      <label className="field-label" htmlFor={f.id}>
+        {labelBlock}
+      </label>
+      {body}
     </div>
   );
+
+  /** Replace a multi-choice answer, honouring the exclusive "None" options. */
+  function toggleInGroup(option: string, chosen: string[], checked: boolean): string[] {
+    if (checked) return chosen.filter((c) => c !== option);
+    if (isExclusive(option)) return [option];
+    return [...chosen.filter((c) => !isExclusive(c)), option];
+  }
 
   function renderControl() {
     switch (f.type) {
@@ -81,7 +114,7 @@ export function Field({ field: f, answers, error, onChange }: Props) {
             placeholder={f.placeholder}
             maxLength={f.maxLength}
             value={str(answers, f.id)}
-            aria-describedby={describedBy || undefined}
+            aria-describedby={describedBy}
             aria-invalid={Boolean(error)}
             onChange={(e) => onChange(f.id, e.target.value)}
           />
@@ -93,9 +126,15 @@ export function Field({ field: f, answers, error, onChange }: Props) {
             id={f.id}
             className="input"
             value={str(answers, f.id)}
-            aria-describedby={describedBy || undefined}
+            aria-describedby={describedBy}
             aria-invalid={Boolean(error)}
-            onChange={(e) => onChange(f.id, e.target.value)}
+            onChange={(e) => {
+              onChange(f.id, e.target.value);
+              // Drop any stale free text if the "other" choice was abandoned.
+              if (f.otherOption && e.target.value !== f.otherOption) {
+                onChange(otherId(f.id), '');
+              }
+            }}
           >
             <option value="">Please choose</option>
             {f.options?.map((o) => (
@@ -108,7 +147,7 @@ export function Field({ field: f, answers, error, onChange }: Props) {
 
       case 'radio':
         return (
-          <div className="choices" role="radiogroup" aria-labelledby={f.id}>
+          <div className="choices">
             {f.options?.map((o) => {
               const checked = str(answers, f.id) === o;
               return (
@@ -118,7 +157,11 @@ export function Field({ field: f, answers, error, onChange }: Props) {
                     name={f.id}
                     value={o}
                     checked={checked}
-                    onChange={() => onChange(f.id, o)}
+                    aria-describedby={describedBy}
+                    onChange={() => {
+                      onChange(f.id, o);
+                      if (f.otherOption && o !== f.otherOption) onChange(otherId(f.id), '');
+                    }}
                   />
                   <span>{o}</span>
                 </label>
@@ -138,21 +181,12 @@ export function Field({ field: f, answers, error, onChange }: Props) {
                   <input
                     type="checkbox"
                     checked={checked}
+                    aria-describedby={describedBy}
                     onChange={() => {
-                      // "None of these" is exclusive, in both directions.
-                      const isNone = o.startsWith('None') || o === 'Not known';
-                      if (checked) {
-                        onChange(
-                          f.id,
-                          chosen.filter((c) => c !== o),
-                        );
-                      } else if (isNone) {
-                        onChange(f.id, [o]);
-                      } else {
-                        onChange(
-                          f.id,
-                          [...chosen.filter((c) => !c.startsWith('None') && c !== 'Not known'), o],
-                        );
+                      const next = toggleInGroup(o, chosen, checked);
+                      onChange(f.id, next);
+                      if (f.otherOption && !next.includes(f.otherOption)) {
+                        onChange(otherId(f.id), '');
                       }
                     }}
                   />
@@ -167,12 +201,26 @@ export function Field({ field: f, answers, error, onChange }: Props) {
         return (
           <label className={'consent' + (value === true ? ' selected' : '')}>
             <input
+              id={f.id}
               type="checkbox"
               checked={value === true}
+              aria-describedby={describedBy}
+              aria-invalid={Boolean(error)}
               onChange={(e) => onChange(f.id, e.target.checked)}
             />
             <span>I agree</span>
           </label>
+        );
+
+      case 'dateParts':
+        return (
+          <DateParts
+            id={f.id}
+            answers={answers}
+            invalid={Boolean(error)}
+            describedBy={describedBy}
+            onChange={onChange}
+          />
         );
 
       case 'signature':
@@ -191,7 +239,7 @@ export function Field({ field: f, answers, error, onChange }: Props) {
             maxLength={f.maxLength}
             autoComplete="off"
             value={str(answers, f.id)}
-            aria-describedby={describedBy || undefined}
+            aria-describedby={describedBy}
             aria-invalid={Boolean(error)}
             onChange={(e) => onChange(f.id, e.target.value)}
           />

@@ -4,6 +4,8 @@ import { kiosk } from '../config';
 const KEY = 'intake-draft-v1';
 
 export interface Draft {
+  /** Which form the answers belong to; a draft is useless without it. */
+  formId: string;
   answers: Answers;
   step: number;
 }
@@ -19,8 +21,12 @@ export function loadDraft(): Draft | null {
     const raw = sessionStorage.getItem(KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<Draft>;
-    if (!parsed || typeof parsed !== 'object' || !parsed.answers) return null;
-    return { answers: parsed.answers, step: typeof parsed.step === 'number' ? parsed.step : 0 };
+    if (!parsed || typeof parsed !== 'object' || !parsed.answers || !parsed.formId) return null;
+    return {
+      formId: parsed.formId,
+      answers: parsed.answers,
+      step: typeof parsed.step === 'number' ? parsed.step : 0,
+    };
   } catch {
     return null;
   }

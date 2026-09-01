@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "check": "npm run check:pdf && npm run check:ui",
-    "check:pdf": "vite build --ssr scripts/pdfcheck.ts --outDir .pdfcheck --emptyOutDir --logLevel warn && node .pdfcheck/pdfcheck.js .pdfcheck/sample-intake.pdf",
+    "check:pdf": "vite build --ssr scripts/pdfcheck.ts --outDir .pdfcheck --emptyOutDir --logLevel warn && node .pdfcheck/pdfcheck.js .pdfcheck",
     "check:ui": "vite build --ssr scripts/uicheck.tsx --outDir .pdfcheck/ui --emptyOutDir --logLevel warn && node .pdfcheck/ui/uicheck.js"
   },
   "dependencies": {

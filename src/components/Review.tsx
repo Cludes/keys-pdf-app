@@ -1,8 +1,9 @@
-import type { Answers } from '../form/types';
+import type { Answers, FormDef } from '../form/types';
 import { list, otherId, str } from '../form/types';
 import { visibleFields, visibleSections } from '../form/schema';
 
 interface Props {
+  form: FormDef;
   answers: Answers;
   onEdit: (sectionIndex: number) => void;
 }
@@ -28,7 +29,7 @@ function display(answers: Answers, id: string, type: string, otherOption?: strin
   return value;
 }
 
-export function Review({ answers, onEdit }: Props) {
+export function Review({ form, answers, onEdit }: Props) {
   return (
     <div className="review">
       <p className="review-intro">
@@ -36,7 +37,7 @@ export function Review({ answers, onEdit }: Props) {
         then submit the form.
       </p>
 
-      {visibleSections(answers).map((section, index) => (
+      {visibleSections(form, answers).map((section, index) => (
         <section className="review-section" key={section.id}>
           <header>
             <h2>{section.title}</h2>

@@ -1,19 +1,24 @@
-/* Kiosk stylesheet. Sized for a 10-11 inch tablet held in either orientation:
-   every tappable target is at least 56px, and body text is 17px. */
+/* Kiosk stylesheet.
+   Squared off and deliberately plain: this should read as a clinical document
+   the practice produced, not a consumer app. Sized for a 10-11 inch tablet in
+   either orientation, with every tappable target at least 56px. */
 
 :root {
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #d8dee6;
-  --bg: #f1f5f9;
+  --ink: #10151c;
+  --ink-soft: #33414f;
+  --muted: #5d6b7a;
+  --line: #c7d0da;
+  --line-soft: #e2e8ee;
+  --bg: #eceff3;
   --surface: #ffffff;
-  --accent: #0f766e;
-  --accent-dark: #115e56;
-  --accent-soft: #ecfdf8;
-  --danger: #b91c1c;
-  --danger-soft: #fef2f2;
-  --radius: 14px;
-  --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --accent: #17456b;
+  --accent-dark: #0f3251;
+  --accent-soft: #eaf1f7;
+  --danger: #9f1239;
+  --danger-soft: #fdf2f5;
+  --danger-line: #e8b4c2;
+  --radius: 2px;
+  --field-h: 56px;
 }
 
 * {
@@ -41,7 +46,14 @@ h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Layout ----------------------------------------------------------------- */
@@ -64,71 +76,92 @@ h3 {
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   flex: 0 0 auto;
-  padding: 14px 24px 0;
-  padding-top: max(14px, env(safe-area-inset-top));
+  padding: 0 24px;
+  padding-top: env(safe-area-inset-top);
 }
 
 .topbar-inner {
   display: flex;
-  align-items: flex-end;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  max-width: 900px;
+  max-width: 940px;
   margin: 0 auto;
-  padding-bottom: 12px;
+  padding: 14px 0 12px;
 }
 
 .topbar-title {
-  font-size: 26px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 25px;
+}
+
+.topbar-title:focus {
+  outline: none;
 }
 
 .eyebrow {
-  margin: 0 0 2px;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.09em;
+  margin: 0 0 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
 }
 
 .stepcount {
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
 }
 
+/* Segmented progress: one block per screen, so position is legible at a
+   glance rather than implied by a bar length. */
 .progress {
-  height: 4px;
-  background: var(--line);
+  display: flex;
+  gap: 3px;
+  max-width: 940px;
+  margin: 0 auto;
+  padding-bottom: 10px;
 }
 
-.progress-bar {
-  height: 100%;
+.progress-step {
+  flex: 1 1 0;
+  height: 4px;
+  background: var(--line-soft);
+}
+
+.progress-step.done {
   background: var(--accent);
-  transition: width 0.25s ease;
+}
+
+.progress-step.current {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-dark);
 }
 
 .content {
   flex: 1 1 auto;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 24px;
+  padding: 26px 24px 32px;
   scroll-padding-bottom: 120px;
 }
 
 .content > * {
-  max-width: 900px;
+  max-width: 940px;
   margin-left: auto;
   margin-right: auto;
 }
 
 .section-intro {
-  margin: 0 0 20px;
-  color: var(--muted);
+  margin: 0 0 22px;
+  color: var(--ink-soft);
   font-size: 16px;
+  border-left: 3px solid var(--line);
+  padding-left: 14px;
 }
 
 .actions {
@@ -142,9 +175,17 @@ h3 {
   padding-bottom: max(14px, env(safe-area-inset-bottom));
 }
 
+.actions-inner {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 940px;
+  margin: 0 auto;
+}
+
 .actions .btn {
-  flex: 0 1 auto;
-  min-width: 150px;
+  min-width: 160px;
 }
 
 /* Fields ----------------------------------------------------------------- */
@@ -152,34 +193,40 @@ h3 {
 .grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
-  padding-bottom: 24px;
+  gap: 22px 18px;
 }
 
 .field {
   flex: 1 1 100%;
   min-width: 0;
+  /* fieldset needs these zeroed, or grouped questions inherit browser chrome */
+  border: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .field-half {
-  flex: 1 1 calc(50% - 10px);
-  min-width: 240px;
+  flex: 1 1 calc(50% - 9px);
+  min-width: 250px;
 }
 
 .field-third {
-  flex: 1 1 calc(33.333% - 14px);
-  min-width: 150px;
+  flex: 1 1 calc(33.333% - 12px);
+  min-width: 160px;
 }
 
 .field-label {
   display: block;
   font-weight: 600;
-  font-size: 16px;
-  margin-bottom: 4px;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 5px;
+  padding: 0;
 }
 
 .req {
   color: var(--danger);
+  font-weight: 700;
 }
 
 .field-help {
@@ -195,27 +242,21 @@ h3 {
   color: var(--danger);
 }
 
-.form-error {
-  background: var(--danger-soft);
-  border: 1px solid #fecaca;
-  border-radius: var(--radius);
-  color: var(--danger);
-  font-weight: 600;
-  margin: 0 0 20px;
-  padding: 12px 16px;
-}
-
 .input {
   width: 100%;
-  min-height: 56px;
-  padding: 14px 16px;
+  min-height: var(--field-h);
+  padding: 13px 14px;
   font: inherit;
   color: inherit;
   background: var(--surface);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   outline: none;
   appearance: none;
+}
+
+.input::placeholder {
+  color: #9aa7b4;
 }
 
 textarea.input {
@@ -227,15 +268,15 @@ textarea.input {
 select.input {
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
     linear-gradient(135deg, var(--muted) 50%, transparent 50%);
-  background-position: calc(100% - 22px) 25px, calc(100% - 16px) 25px;
+  background-position: calc(100% - 21px) 25px, calc(100% - 15px) 25px;
   background-size: 6px 6px, 6px 6px;
   background-repeat: no-repeat;
-  padding-right: 44px;
+  padding-right: 42px;
 }
 
 .input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .has-error .input {
@@ -246,31 +287,62 @@ select.input {
   margin-top: 10px;
 }
 
+/* Date of birth, entered as three boxes ---------------------------------- */
+
+.dateparts {
+  display: flex;
+  gap: 10px;
+}
+
+.datepart-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.datepart-input {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.datepart-day,
+.datepart-month {
+  width: 84px;
+}
+
+.datepart-year {
+  width: 120px;
+}
+
 /* Choices ---------------------------------------------------------------- */
 
 .choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .choice {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 56px;
-  padding: 12px 18px;
+  min-height: var(--field-h);
+  padding: 12px 16px;
   background: var(--surface);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
   user-select: none;
-  transition: background 0.12s ease, border-color 0.12s ease;
 }
 
 .choice input {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
   accent-color: var(--accent);
   margin: 0;
   flex: 0 0 auto;
@@ -279,30 +351,31 @@ select.input {
 .choice.selected {
   border-color: var(--accent);
   background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
   font-weight: 600;
 }
 
 .has-error .choice {
-  border-color: #fca5a5;
+  border-color: var(--danger-line);
 }
 
 .consent {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 56px;
+  min-height: var(--field-h);
   padding: 12px 18px;
   background: var(--surface);
-  border: 1.5px solid var(--line);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   cursor: pointer;
   font-weight: 600;
-  max-width: 220px;
+  max-width: 200px;
 }
 
 .consent input {
-  width: 24px;
-  height: 24px;
+  width: 23px;
+  height: 23px;
   accent-color: var(--accent);
   margin: 0;
 }
@@ -310,6 +383,7 @@ select.input {
 .consent.selected {
   border-color: var(--accent);
   background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 /* Statements ------------------------------------------------------------- */
@@ -317,23 +391,68 @@ select.input {
 .statement {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius);
+  border-top: 3px solid var(--accent);
+  border-radius: 0;
   padding: 18px 20px;
 }
 
 .statement h3 {
-  font-size: 15px;
+  font-size: 12px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.1em;
   color: var(--accent);
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 
 .statement p {
   margin: 0;
   font-size: 15px;
-  color: #334155;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* Error summary ---------------------------------------------------------- */
+
+.form-error {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger-line);
+  border-left: 3px solid var(--danger);
+  border-radius: 0;
+  margin: 0 0 22px;
+  padding: 14px 18px;
+}
+
+.form-error:focus {
+  outline: 3px solid var(--danger);
+  outline-offset: 2px;
+}
+
+.form-error-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.form-error ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.form-error li {
+  margin: 3px 0;
+}
+
+.form-error button {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 15px;
+  color: var(--danger);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* Signature -------------------------------------------------------------- */
@@ -345,9 +464,10 @@ select.input {
 .sigpad-canvas {
   display: block;
   width: 100%;
-  height: 200px;
+  height: 190px;
   background: var(--surface);
-  border: 1.5px dashed var(--line);
+  border: 1px solid var(--line);
+  border-bottom: 2px solid var(--ink-soft);
   border-radius: var(--radius);
   touch-action: none;
   cursor: crosshair;
@@ -364,8 +484,9 @@ select.input {
   top: 50%;
   transform: translateY(-50%);
   text-align: center;
-  color: #94a3b8;
-  font-size: 20px;
+  color: #a6b2be;
+  font-size: 18px;
+  letter-spacing: 0.04em;
   pointer-events: none;
 }
 
@@ -377,26 +498,23 @@ select.input {
 
 .btn {
   font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   border-radius: var(--radius);
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   padding: 14px 26px;
-  min-height: 56px;
+  min-height: var(--field-h);
   cursor: pointer;
-  transition: background 0.12s ease, transform 0.06s ease;
-}
-
-.btn:active {
-  transform: translateY(1px);
 }
 
 .btn-primary {
   background: var(--accent);
   color: #fff;
+  border-color: var(--accent);
 }
 
 .btn-primary:hover {
   background: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
 
 .btn-secondary {
@@ -405,20 +523,25 @@ select.input {
   border-color: var(--line);
 }
 
+.btn-secondary:hover {
+  border-color: var(--muted);
+}
+
 .btn-quiet {
   background: transparent;
   color: var(--accent);
   border-color: transparent;
-  padding: 10px 14px;
+  padding: 10px 12px;
   min-height: 44px;
+  text-decoration: underline;
 }
 
 .btn-lg {
-  font-size: 18px;
+  font-size: 17px;
 }
 
 .btn-xl {
-  font-size: 20px;
+  font-size: 19px;
   padding: 18px 40px;
   min-height: 64px;
   width: 100%;
@@ -428,56 +551,73 @@ select.input {
 
 .card {
   background: var(--surface);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 0;
   padding: 40px;
   max-width: 560px;
   width: 100%;
-  text-align: center;
+  text-align: left;
 }
 
 .card h1 {
-  font-size: 32px;
-  margin-bottom: 12px;
-  letter-spacing: -0.02em;
+  font-size: 30px;
+  margin-bottom: 14px;
+}
+
+.card .rule {
+  height: 1px;
+  background: var(--line-soft);
+  margin: 22px 0;
 }
 
 .welcome .lead {
-  color: var(--muted);
-  font-size: 18px;
-  margin: 0 0 16px;
+  color: var(--ink-soft);
+  font-size: 17px;
+  margin: 0 0 14px;
 }
 
 .welcome .lead.small {
-  font-size: 16px;
-}
-
-.welcome .btn-xl {
-  margin-top: 12px;
-}
-
-.fineprint {
-  margin: 20px 0 0;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
 }
 
+.welcome .btn-xl {
+  margin-top: 8px;
+}
+
+.fineprint {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.practice-meta {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.state-centre {
+  text-align: center;
+}
+
 .tick {
-  width: 76px;
-  height: 76px;
+  width: 64px;
+  height: 64px;
   margin: 0 auto 20px;
-  border-radius: 50%;
-  background: var(--accent-soft);
+  border: 2px solid var(--accent);
   color: var(--accent);
-  font-size: 40px;
-  line-height: 76px;
+  font-size: 32px;
+  line-height: 60px;
+  text-align: center;
 }
 
 .spinner {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   margin: 0 auto 20px;
-  border: 4px solid var(--line);
+  border: 3px solid var(--line);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
@@ -489,19 +629,29 @@ select.input {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Review ----------------------------------------------------------------- */
 
 .review-intro {
-  color: var(--muted);
+  color: var(--ink-soft);
   margin: 0 0 20px;
+  border-left: 3px solid var(--line);
+  padding-left: 14px;
 }
 
 .review-section {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  margin-bottom: 16px;
-  overflow: hidden;
+  border-radius: 0;
+  margin-bottom: 14px;
 }
 
 .review-section header {
@@ -509,25 +659,29 @@ select.input {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 12px 12px 20px;
+  padding: 10px 10px 10px 18px;
   border-bottom: 1px solid var(--line);
-  background: #fafbfc;
+  background: var(--accent-soft);
 }
 
 .review-section h2 {
-  font-size: 18px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
 }
 
 .review-section dl {
   margin: 0;
-  padding: 6px 20px 14px;
+  padding: 6px 18px 12px;
 }
 
 .review-row {
   display: flex;
   gap: 16px;
-  padding: 8px 0;
-  border-bottom: 1px solid #eef1f5;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-soft);
   font-size: 15px;
 }
 
@@ -544,15 +698,16 @@ select.input {
   flex: 1 1 auto;
   margin: 0;
   overflow-wrap: anywhere;
+  font-weight: 500;
 }
 
 .review-sig {
-  height: 60px;
+  height: 56px;
   max-width: 100%;
 }
 
 .muted {
-  color: #94a3b8;
+  color: #9aa7b4;
 }
 
 /* Idle warning ----------------------------------------------------------- */
@@ -560,7 +715,7 @@ select.input {
 .idle {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(16, 21, 28, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -569,18 +724,18 @@ select.input {
 }
 
 .idle .card h2 {
-  font-size: 28px;
+  font-size: 26px;
   margin-bottom: 10px;
 }
 
 .idle .lead {
-  color: var(--muted);
+  color: var(--ink-soft);
   margin: 0 0 20px;
 }
 
 /* Narrow tablets held in portrait ---------------------------------------- */
 
-@media (max-width: 620px) {
+@media (max-width: 640px) {
   .content,
   .topbar,
   .actions {
@@ -589,7 +744,13 @@ select.input {
   }
 
   .topbar-title {
-    font-size: 21px;
+    font-size: 20px;
+  }
+
+  .topbar-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 
   .field-half,
@@ -606,7 +767,179 @@ select.input {
     gap: 2px;
   }
 
+  .review-row dt {
+    font-size: 13px;
+  }
+
   .card {
-    padding: 28px 22px;
+    padding: 26px 20px;
+  }
+
+  .actions .btn {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}
+
+/* Hero: the form picker ---------------------------------------------------- */
+
+.screen.scrolling {
+  overflow-y: auto;
+  height: 100%;
+}
+
+.hero {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 44px 24px 40px;
+}
+
+.hero-head {
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 20px;
+  margin-bottom: 26px;
+}
+
+.hero-head h1 {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.hero-lead {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.hero-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-left-width: 3px;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+}
+
+.hero-resume-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.hero-resume-note {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.hero-resume-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hero-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 14px;
+}
+
+.form-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 128px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+  border-radius: 0;
+  padding: 20px;
+  cursor: pointer;
+}
+
+.form-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.form-card-index {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border: 1px solid var(--line);
+  padding: 4px 7px;
+}
+
+.form-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.form-card-name {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.form-card-blurb {
+  display: block;
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-bottom: 9px;
+}
+
+.form-card-meta {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.form-card-go {
+  flex: 0 0 auto;
+  font-size: 22px;
+  color: var(--accent);
+  align-self: center;
+}
+
+.hero-foot {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hero-foot p {
+  margin: 2px 0;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 28px 16px 32px;
+  }
+
+  .hero-head h1 {
+    font-size: 27px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1fr;
   }
 }

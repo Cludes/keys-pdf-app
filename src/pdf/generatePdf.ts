@@ -1,8 +1,9 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
-import type { Answers, FieldDef } from '../form/types';
+import type { Answers, FieldDef, FormDef } from '../form/types';
 import { str, list } from '../form/types';
 import { otherId } from '../form/types';
-import { visibleFields, visibleSections } from '../form/schema';
+import { patientLabel, visibleFields, visibleSections } from '../form/schema';
+import { collectAlerts } from '../form/alerts';
 import { practice } from '../config';
 
 /* Page geometry, in points. A4 is 595.28 x 841.89. */
@@ -17,7 +18,9 @@ const FOOTER_H = 40;
 const INK = rgb(0.09, 0.11, 0.13);
 const MUTED = rgb(0.42, 0.45, 0.5);
 const RULE = rgb(0.85, 0.87, 0.89);
-const ACCENT = rgb(0.06, 0.46, 0.43);
+const ACCENT = rgb(0.09, 0.27, 0.42);
+const ALERT = rgb(0.62, 0.07, 0.22);
+const ALERT_BG = rgb(0.99, 0.95, 0.96);
 
 interface Ctx {
   doc: PDFDocument;
@@ -140,7 +143,7 @@ function reserve(ctx: Ctx, needed: number): void {
   if (ctx.y - needed < MARGIN + FOOTER_H) newPage(ctx);
 }
 
-function drawHeader(ctx: Ctx): void {
+function drawHeader(ctx: Ctx, formName: string): void {
   const { page, bold, regular } = ctx;
   page.drawText(safe(practice.name), {
     x: MARGIN,
@@ -149,7 +152,7 @@ function drawHeader(ctx: Ctx): void {
     font: bold,
     color: ACCENT,
   });
-  page.drawText(safe(practice.tagline), {
+  page.drawText(safe(formName), {
     x: MARGIN,
     y: ctx.y - 34,
     size: 11,
@@ -180,14 +183,87 @@ function drawHeader(ctx: Ctx): void {
   ctx.y -= 22;
 }
 
-function drawSectionTitle(ctx: Ctx, title: string): void {
-  reserve(ctx, 46);
+/**
+ * The alert panel at the top of page 1. Nothing is drawn when the patient
+ * raised no flags, so a clean form stays clean.
+ */
+function drawAlerts(ctx: Ctx, a: Answers): void {
+  const alerts = collectAlerts(a);
+  if (alerts.length === 0) return;
+
+  const size = 9;
+  const lineH = 12;
+  const padX = 12;
+  const innerW = CONTENT_W - padX * 2;
+
+  // Lay the lines out first so the box can be drawn at the right height.
+  const laid = alerts.map((alert) => {
+    const prefix = safe(alert.label) + ': ';
+    const prefixW = ctx.bold.widthOfTextAtSize(prefix, size);
+    const lines = wrap(safe(alert.detail), ctx.regular, size, innerW - prefixW);
+    return { alert, prefix, prefixW, lines };
+  });
+
+  const bodyH = laid.reduce((n, item) => n + Math.max(1, item.lines.length) * lineH, 0);
+  const boxH = bodyH + 26;
+  reserve(ctx, boxH + 10);
+
+  const top = ctx.y;
+  const boxY = top - boxH;
+
+  ctx.page.drawRectangle({
+    x: MARGIN,
+    y: boxY,
+    width: CONTENT_W,
+    height: boxH,
+    color: ALERT_BG,
+    borderColor: ALERT,
+    borderWidth: 0.8,
+  });
+  // Solid left edge, so the panel reads at a glance.
+  ctx.page.drawRectangle({ x: MARGIN, y: boxY, width: 3, height: boxH, color: ALERT });
+
+  ctx.page.drawText('CLINICAL ALERTS', {
+    x: MARGIN + padX,
+    y: top - 14,
+    size: 8.5,
+    font: ctx.bold,
+    color: ALERT,
+  });
+
+  let y = top - 26;
+  for (const item of laid) {
+    const colour = item.alert.urgent ? ALERT : INK;
+    ctx.page.drawText(item.prefix, {
+      x: MARGIN + padX,
+      y: y - lineH + 3,
+      size,
+      font: ctx.bold,
+      color: colour,
+    });
+    (item.lines.length ? item.lines : ['-']).forEach((line, i) => {
+      ctx.page.drawText(line, {
+        x: MARGIN + padX + (i === 0 ? item.prefixW : 0),
+        y: y - lineH * (i + 1) + 3,
+        size,
+        font: ctx.regular,
+        color: colour,
+      });
+    });
+    y -= Math.max(1, item.lines.length) * lineH;
+  }
+
+  ctx.y = boxY - 14;
+}
+
+function drawSectionTitle(ctx: Ctx, title: string, alsoReserve = 0): void {
+  reserve(ctx, 46 + alsoReserve);
   ctx.page.drawRectangle({
     x: MARGIN,
     y: ctx.y - 15,
     width: CONTENT_W,
     height: 20,
-    color: rgb(0.94, 0.96, 0.96),
+    color: rgb(0.92, 0.945, 0.965),
   });
   ctx.page.drawText(safe(title.toUpperCase()), {
     x: MARGIN + 7,
@@ -401,7 +477,7 @@ function drawFooters(ctx: Ctx, completedAt: Date): void {
 }
 
 /** Build the completed intake PDF and return its bytes. */
-export async function generatePdf(answers: Answers): Promise<Uint8Array> {
+export async function generatePdf(form: FormDef, answers: Answers): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -416,14 +492,19 @@ export async function generatePdf(answers: Answers): Promise<Uint8Array> {
   };
   ctx.pages.push(ctx.page);
 
-  drawHeader(ctx);
+  drawHeader(ctx, form.name);
 
-  for (const section of visibleSections(answers)) {
-    drawSectionTitle(ctx, section.title);
-    for (const field of visibleFields(section, answers)) {
+  drawAlerts(ctx, answers);
+
+  for (const section of visibleSections(form, answers)) {
+    const fields = visibleFields(section, answers);
+    const signatureField = fields.find((f) => f.type === 'signature');
+    // Ask for the signature's space up front, so a short closing section is
+    // not split across a page break with the signature alone overleaf.
+    drawSectionTitle(ctx, section.title, signatureField ? 190 : 0);
+    for (const field of fields) {
       drawField(ctx, field, answers);
     }
-    const signatureField = visibleFields(section, answers).find((f) => f.type === 'signature');
     if (signatureField) {
       const dataUrl = str(answers, signatureField.id);
       if (dataUrl) await drawSignature(ctx, dataUrl);
@@ -434,7 +515,7 @@ export async function generatePdf(answers: Answers): Promise<Uint8Array> {
   const completedAt = new Date();
   drawFooters(ctx, completedAt);
 
-  doc.setTitle(practice.tagline + ' - ' + str(answers, 'familyName'));
+  doc.setTitle(form.name + ' - ' + patientLabel(answers));
   doc.setSubject('Confidential health information');
   doc.setProducer(practice.name);
   doc.setCreationDate(completedAt);

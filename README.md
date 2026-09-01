@@ -1,12 +1,12 @@
-# Patient registration kiosk
+# Practice forms kiosk
 
-A tablet form for the waiting room. A patient works through ten screens, signs
-with a finger, and the app produces a completed A4 PDF of their answers for the
-practice to file.
+A tablet kiosk for the waiting room. The patient picks a form from the front
+screen, works through it, signs with a finger, and the app produces a completed
+A4 PDF for the practice to file.
 
-Everything runs in the browser. There is no backend, no database and no
-third-party service, so patient answers never leave the tablet unless you point
-the app at your own endpoint.
+Everything runs in the browser. No backend, no database, no third-party
+service, so patient answers never leave the tablet unless you point the app at
+your own endpoint.
 
 ## Running it
 
@@ -15,16 +15,51 @@ npm install
 npm run dev        # development, http://localhost:5173
 npm run build      # production bundle into dist/
 npm run preview    # serve the production bundle on the LAN
+npm run check      # headless checks, no browser needed
 ```
 
 `dist/` is plain static files. Host it on any web server, or open it from the
-tablet's own storage. On the tablet, open the URL and use **Add to home screen**
-so it launches fullscreen without browser chrome.
+tablet's own storage. On the tablet, open the URL and use **Add to home
+screen** so it launches fullscreen without browser chrome.
 
-## Editing the questions
+## How the forms are put together
 
-All questions live in one file: `src/form/schema.ts`. Each screen is a section,
-each question is a field:
+Three layers, each editable on its own.
+
+```
+src/form/
+  forms/index.ts     the 5 forms, each a list of section modules
+  sections/*.ts      one module per screen
+  common.ts          validation patterns and option lists shared by modules
+  alerts.ts          what gets flagged at the top of the PDF
+```
+
+**A form is just an ordered list of modules**, so modules are shared rather
+than copied:
+
+| Form | Modules |
+| --- | --- |
+| Treatment record | identity, treatment, signOff |
+| Procedure consent | identity, procedureConsent, signOff |
+| Vaccination consent | identity, vaccination, signOff |
+| Repeat prescription | identity, prescription, signOff |
+| New patient registration | patient, contact, emergency, medicare, previousCare, medical, medications, lifestyle, consent, declaration |
+
+`identity` and `signOff` appear in four forms each. Editing one of those files
+changes all four at once.
+
+### Common edits
+
+| To do this | Edit this |
+| --- | --- |
+| Change a question's wording | that module in `sections/` |
+| Add or remove a question | that module's `fields` array |
+| Add a form | add an entry to `forms/index.ts` |
+| Remove a form from the menu | delete or comment out its entry there |
+| Reorder the screens in a form | move a module in its `sections` list |
+| Change the practice name or branding | `src/config.ts` |
+
+### Writing a question
 
 ```ts
 {
@@ -33,38 +68,27 @@ each question is a field:
   type: 'text',
   inputMode: 'numeric',
   maxLength: 4,
+  pattern: YEAR,
   width: 'third',
 }
 ```
 
-The screen layout, validation and the PDF are all generated from this, so
-adding a question means adding one entry. Field types are `text`, `textarea`,
-`date`, `tel`, `email`, `number`, `select`, `radio`, `checkbox`,
-`checkboxGroup`, `signature` and `statement` (a block of policy wording with no
-input).
-
-Useful options:
+Field types: `text`, `textarea`, `date`, `dateParts`, `tel`, `email`, `number`,
+`select`, `radio`, `checkbox`, `checkboxGroup`, `signature`, and `statement`
+(a block of policy wording with no input).
 
 | Option | What it does |
 | --- | --- |
-| `required` | Blocks the Next button until answered |
-| `showIf` | Only show the question when a predicate over the answers passes |
+| `required` | Blocks Next until answered |
+| `showIf` | Only show when a predicate over the answers passes |
 | `otherOption` | Reveals a free-text box when that choice is picked |
 | `pattern` | Format check, with the message shown to the patient |
 | `width` | `full`, `half` or `third` of the row |
 | `help` | Grey hint under the question |
 | `pdfLabel` | Shorter label to use in the PDF |
 
-After editing, run `npm run check` (below).
-
-## Practice details
-
-`src/config.ts` holds the practice name, address, ABN, phone and the kiosk
-behaviour. These appear on the welcome screen and in the PDF header.
-
-`kiosk.idleTimeoutSeconds` (default 240) clears a part-completed form after a
-patient walks away, with a 30-second warning first, so the next person cannot
-read their answers.
+Modules import what they need from `sections/deps.ts` in one line, so a new
+module can be written by copying an existing one.
 
 ## What happens on submit
 
@@ -76,30 +100,44 @@ much use on a kiosk, so set a destination:
 VITE_SUBMIT_URL=https://intake.example.com.au/api/forms
 ```
 
-The app then POSTs the PDF as `multipart/form-data` with the file under `file`
-and the patient's name under `patient`. Anything that accepts a file upload
-works: a small script on the practice server, a scanning inbox, or the
-document-upload endpoint of your clinical software.
+The app then POSTs `multipart/form-data` with the PDF under `file`, the
+patient's name under `patient`, and the form id under `form`. Anything that
+accepts a file upload works: a script on the practice server, a scanning inbox,
+or the document-upload endpoint of your clinical software.
+
+## The PDF
+
+A4, one section per heading, with the practice details and form name in the
+header and a page count and confidentiality line in the footer.
+
+**Clinical alerts.** Anything a clinician should not have to hunt for is
+repeated in a box at the top of page 1: allergies, adverse reactions, pregnancy,
+blood thinners, interpreter and access needs, and non-standard billing. The
+rules live in `src/form/alerts.ts` and the box is not drawn at all when there is
+nothing to flag.
 
 ## Privacy notes
 
-These are deliberate choices, not oversights:
+Deliberate choices, not oversights:
 
 - Answers are held in memory and mirrored to `sessionStorage`, never
   `localStorage`, so they do not survive the browser session. Set
-  `kiosk.keepDraft = false` to keep the tablet's storage untouched entirely,
-  at the cost of losing a form if the tab is reloaded.
-- The draft is cleared on submit, on idle timeout, and when the patient taps
-  Start again.
-- The confirmation screen returns to the welcome screen after 25 seconds so a
+  `kiosk.keepDraft = false` to leave tablet storage untouched entirely, at the
+  cost of losing a form if the tab is reloaded.
+- The draft is cleared on submit, on idle timeout, and when the patient
+  discards it on the front screen.
+- `kiosk.idleTimeoutSeconds` (default 240) wipes a part-finished form after a
+  patient walks away, with a 30 second warning first, so the next person cannot
+  read their answers.
+- The confirmation screen returns to the front screen after 25 seconds so a
   patient's name is not left on display.
-- Serve the app over HTTPS if it is not loaded from the tablet itself. The
-  submit endpoint should be HTTPS in all cases.
+- Serve over HTTPS if the app is not loaded from the tablet itself. The submit
+  endpoint should be HTTPS in all cases.
 
-The form collects health information. Whoever runs it is responsible for the
-Privacy Act obligations that follow; the collection statement in the consent
-section is a starting point and should be checked against the practice's own
-privacy policy before use.
+The forms collect health information. Whoever runs the kiosk is responsible for
+the Privacy Act obligations that follow. The consent wording, the fee policy
+and the vaccination aftercare advice are all starting points and should be
+checked against the practice's own policies before real patients see them.
 
 ## Checks
 
@@ -107,26 +145,40 @@ privacy policy before use.
 npm run check
 ```
 
-Two headless checks, no browser needed:
+Two headless checks, no browser required. Both iterate over every form in the
+registry, so adding a form or a question is covered without editing them.
 
-- **`check:pdf`** builds a PDF from a filled sample patient, then reads the text
-  back out of it. It asserts the conditional questions resolved correctly, that
-  a blank form still fails validation on every required field, that every answer
-  was actually drawn, and that no text landed off-page or in the footer.
-- **`check:ui`** mounts the real app in a DOM and drives it screen by screen:
-  it checks an empty section is refused, that all ten screens appear in order,
-  and that the signature pad renders.
+- **`check:pdf`** fills each form automatically, renders the PDF, then reads the
+  text back out of it. It asserts required fields are enforced on a blank form,
+  that conditional questions resolve, that every question's label reaches the
+  page, that nothing is drawn off-page or into the footer, that the treatment
+  record stays one page, that the Medicare check digit works, that diacritics
+  fold rather than vanish, and that the alerts panel appears and stays away when
+  it should. Sample PDFs are written to `.pdfcheck/`.
+- **`check:ui`** mounts the real app in a DOM and drives each form from the hero
+  page to its signature screen, checking an empty screen is refused with a
+  summary naming the questions, and that the screens appear in the expected
+  order.
 
-Run both after editing `schema.ts`.
+## Accessibility and input
+
+- Every tappable target is at least 56px.
+- Radio and checkbox questions are real `fieldset`/`legend` groups.
+- Failing a screen shows a summary at the top that takes focus and links to
+  each question; focus moves to the heading when the screen changes.
+- Date of birth is three numeric boxes rather than a date picker, which opens
+  on today and makes an older patient scroll back decades.
+- The Medicare check digit is validated, so a mistyped number is caught at the
+  kiosk rather than becoming a rejected claim.
 
 ## Known limits
 
 - The PDF uses the standard Helvetica fonts, which cover Latin-1 only. Names
-  with diacritics are folded to their nearest Latin form (`Nguyễn` prints as
+  with diacritics fold to their nearest Latin form (`Nguyễn` prints as
   `Nguyen`) rather than losing characters. Scripts with no Latin form - Chinese,
   Arabic, Thai - cannot be drawn at all. To support those, embed a Unicode TTF
   with `@pdf-lib/fontkit` in place of the `StandardFonts` in
   `src/pdf/generatePdf.ts`.
-- The signature is captured as an image of what was drawn. It is not a
-  cryptographic signature and carries no more legal weight than ink on paper.
-- There is no admin screen. Question changes are code changes.
+- The signature is an image of what was drawn. It is not a cryptographic
+  signature and carries no more legal weight than ink on paper.
+- There is no admin screen. Changing a question is a code change.

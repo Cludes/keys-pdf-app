@@ -1,0 +1,83 @@
+import { AU_PHONE, EMAIL, POSTCODE, STATES, YES_NO, yes, type SectionDef } from './deps';
+
+/** Screen 2: how to reach the patient. */
+export const contact: SectionDef = {
+  id: 'contact',
+  title: 'Contact details',
+  intro: 'We use these to confirm appointments and to let you know about results.',
+  fields: [
+    { id: 'addressStreet', label: 'Street address', type: 'text', required: true },
+    { id: 'addressSuburb', label: 'Suburb', type: 'text', required: true, width: 'half' },
+    {
+      id: 'addressState',
+      label: 'State',
+      type: 'select',
+      options: STATES,
+      required: true,
+      width: 'third',
+    },
+    {
+      id: 'addressPostcode',
+      label: 'Postcode',
+      type: 'text',
+      required: true,
+      inputMode: 'numeric',
+      maxLength: 4,
+      pattern: POSTCODE,
+      width: 'third',
+    },
+    {
+      id: 'postalDifferent',
+      label: 'Is your postal address different?',
+      type: 'radio',
+      options: YES_NO,
+      width: 'half',
+    },
+    {
+      id: 'postalAddress',
+      label: 'Postal address',
+      type: 'textarea',
+      rows: 2,
+      showIf: yes('postalDifferent'),
+      required: true,
+    },
+    {
+      id: 'mobile',
+      label: 'Mobile number',
+      type: 'tel',
+      required: true,
+      inputMode: 'tel',
+      pattern: AU_PHONE,
+      width: 'half',
+    },
+    {
+      id: 'homePhone',
+      label: 'Home or work phone',
+      type: 'tel',
+      inputMode: 'tel',
+      pattern: AU_PHONE,
+      width: 'half',
+    },
+    { id: 'email', label: 'Email address', type: 'email', inputMode: 'email', pattern: EMAIL },
+    {
+      id: 'preferredContact',
+      label: 'Best way to contact you',
+      type: 'radio',
+      options: ['Mobile call', 'SMS', 'Email', 'Home or work phone'],
+      required: true,
+    },
+    {
+      id: 'contactRestrictions',
+      label: 'Is there anything we should avoid when contacting you?',
+      type: 'textarea',
+      rows: 2,
+      help: 'For example, do not leave a voicemail, or do not contact me at work.',
+    },
+    {
+      id: 'smsReminders',
+      label: 'Send me SMS appointment reminders',
+      type: 'checkbox',
+      help: 'Sent the day before your appointment.',
+    },
+  ],
+};
