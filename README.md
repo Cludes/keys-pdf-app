@@ -230,3 +230,7 @@ registry, so adding a form or a question is covered without editing them.
 - The signature is an image of what was drawn. It is not a cryptographic
   signature and carries no more legal weight than ink on paper.
 - There is no admin screen. Changing a question is a code change.
+
+## Licence
+
+Copyright (c) 2026 Cludes. All rights reserved. This project is not open source: you may read the code and run it privately for yourself, but you may not copy, re-host, rebrand or reuse any part of it without written permission. Third-party material stays under its owners' terms. See [LICENSE](LICENSE) for the full terms.
